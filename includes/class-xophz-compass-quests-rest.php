@@ -151,7 +151,7 @@ class Xophz_Compass_Quests_REST {
                 array(
                     'methods'  => WP_REST_Server::CREATABLE,
                     'callback' => array( $this, 'handle_twilio_webhook' ),
-                    'permission_callback' => '__return_true', 
+                    'permission_callback' => array( 'Xophz_Compass_Quests_Webhook_Auth', 'check_twilio' ),
                 ),
             ) );
 
@@ -159,7 +159,7 @@ class Xophz_Compass_Quests_REST {
                 array(
                     'methods'  => WP_REST_Server::CREATABLE,
                     'callback' => array( $this, 'handle_email_webhook' ),
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => array( 'Xophz_Compass_Quests_Webhook_Auth', 'check_email' ),
                 ),
             ) );
 
@@ -383,20 +383,32 @@ class Xophz_Compass_Quests_REST {
                 ),
             ) );
 
-            register_rest_route( 'questbook/v1', '/me', array(
+            register_rest_route( 'questbook/v1', '/contacts/(?P<id>\d+)/quests/(?P<quest_id>\d+)', array(
                 array(
-                    'methods'  => WP_REST_Server::READABLE,
-                    'callback' => array( $this, 'get_me_client_data' ),
                     'methods' => WP_REST_Server::EDITABLE,
                     'callback' => array( $this, 'update_contact_quest' ),
                     'permission_callback' => array( $this, 'check_permission' ),
                 ),
             ) );
+
+            // The signed-in user's own record. The phone client portal calls /me/client-data.
+            foreach ( array( '/me', '/me/client-data' ) as $own_record_route ) {
+                register_rest_route( 'questbook/v1', $own_record_route, array(
+                    array(
+                        'methods'  => WP_REST_Server::READABLE,
+                        'callback' => array( $this, 'get_me_client_data' ),
+                        'permission_callback' => 'is_user_logged_in',
+                    ),
+                ) );
+            }
 		});
 	}
 
+    /**
+     * CRM routes hold customer data and create users, so they are for administrators only.
+     */
     public function check_permission() {
-        return true;
+        return current_user_can( 'manage_options' );
     }
 
     public function register_perform_widgets( $widgets ) {
@@ -1938,6 +1950,8 @@ class Xophz_Compass_Quests_REST {
         }
 
         $formatted_contact = $this->format_contact( $contact );
+        // Staff-only fields: the contact must not see what the team wrote about them.
+        unset( $formatted_contact['notes'], $formatted_contact['source'], $formatted_contact['board_stages'] );
 
         $request->set_param( 'id', $contact->id );
         $quests_response = $this->get_contact_quests( $request );

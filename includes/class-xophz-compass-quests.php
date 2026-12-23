@@ -141,6 +141,11 @@ class Xophz_Compass_Quests extends Xophz_Compass_Plugin_Base {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-quests-rest.php';
 
         /**
+		 * The class responsible for verifying inbound webhooks.
+		 */
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-quests-webhook-auth.php';
+
+        /**
 		 * The class responsible for WPMU DEV Forminator/Hustle integrations.
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-xophz-compass-quests-wpmudev.php';

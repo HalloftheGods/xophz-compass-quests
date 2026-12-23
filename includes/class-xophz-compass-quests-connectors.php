@@ -123,6 +123,19 @@ class Xophz_Compass_Quests_Connectors {
 				'setting_name'    => 'questbook_whitepages_api_key',
 			),
 		) );
+
+		// ---------------------------------------------------------
+		// Inbound Email Webhook (shared secret)
+		// ---------------------------------------------------------
+		$registry->register( 'questbook_email_webhook_secret', array(
+			'name'           => __( 'Questbook Email Webhook Secret', 'xophz-compass-quests' ),
+			'description'    => __( 'A long random value you choose. Once set, inbound email webhooks must send it in the X-Questbook-Webhook-Secret header or the secret query parameter.', 'xophz-compass-quests' ),
+			'type'           => 'communication',
+			'authentication' => array(
+				'method'       => 'api_key',
+				'setting_name' => 'questbook_email_webhook_secret',
+			),
+		) );
 	}
 
 	/**
